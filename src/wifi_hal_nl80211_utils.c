@@ -2354,10 +2354,12 @@ void wifi_hal_update_beacons(wifi_interface_info_t *skip_radio_iface)
         if (skip_radio_iface != NULL && radio_index == skip_radio_iface->vap_info.radio_index) {
             continue;
         }
+
         radio_iter = get_radio_by_rdk_index(radio_index);
-        if (radio_iter == NULL) {
+        if (radio_iter == NULL || radio_iter->oper_param.enable == false) {
             continue;
         }
+
         hash_map_foreach(radio_iter->interface_map, interface_iter) {
             if (interface_iter->vap_info.vap_mode != wifi_vap_mode_ap ||
                 !interface_iter->vap_info.u.bss_info.enabled ||
@@ -5199,12 +5201,7 @@ int wifi_ieee80211Variant_to_str(char *dest, size_t dest_size, wifi_ieee80211Var
                 } else if (variant & WIFI_80211_VARIANT_AX) {
                     str_list_append(dest, dest_size, "ax");
                 } else {
-                    if (variant & WIFI_80211_VARIANT_AC) {
-                        mode = "ac";
-                    } else {
-                        mode = "n";
-                    }
-                    str_list_append(dest, dest_size, mode);
+                    str_list_append(dest, dest_size, variant & WIFI_80211_VARIANT_AC ? "ac" : "n");
                 }
             }
         } else {
